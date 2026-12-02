@@ -1,0 +1,153 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7f4">
+    <meta name="description" content="Explore public procurement records and share a concern with TenderGuard Kenya.">
+    <title>TenderGuard Kenya — Public Procurement, Made Clear</title>
+    <link rel="stylesheet" href="{% static 'styles.css' %}">
+    <script src="{% static 'app.js' %}" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="TenderGuard Kenya home">
+        <span class="brand-emblem" aria-hidden="true">TG</span>
+        <span class="brand-wordmark">TENDER<span>GUARD</span><small>KENYA · PUBLIC PROCUREMENT MONITOR</small></span>
+      </a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="#tenders">Explore tenders</a>
+        <a href="#how-it-works">How it works</a>
+        <a href="#report">Citizen voice</a>
+      </nav>
+      {% if request.user.is_authenticated %}
+        {% if request.user.is_staff %}
+          <a class="staff-link" href="{% url 'staff-home' %}">Staff workspace <span aria-hidden="true">↗</span></a>
+        {% else %}
+          <form class="header-logout" method="post" action="{% url 'citizen-logout' %}">{% csrf_token %}<button class="staff-link" type="submit">Sign out <span aria-hidden="true">↗</span></button></form>
+        {% endif %}
+      {% else %}
+        <a class="staff-link" href="{% url 'citizen-login' %}">Citizen sign in <span aria-hidden="true">↗</span></a>
+      {% endif %}
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-image" aria-hidden="true"></div>
+        <div class="hero-content">
+          <div class="hero-kicker"><span class="kenya-stripe"><i></i><i></i><i></i></span>PUBLIC SPENDING, IN THE PUBLIC INTEREST</div>
+          <h1>Every shilling<br>deserves <em>scrutiny.</em></h1>
+          <p>Explore published procurement records, compare prices with their sources, and use local AI signals to spot unusual prices for human review.</p>
+          <div class="hero-actions">
+            <a class="button button-light" href="#tenders">Explore tenders <span aria-hidden="true">↓</span></a>
+            <a class="button button-quiet" href="#report">Share a concern <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="hero-trust"><span class="trust-check">✓</span> Signals are prompts for human review — never accusations.</div>
+        </div>
+        <div class="hero-seal" aria-hidden="true"><span class="hero-seal-mark">TG</span><span class="hero-seal-label">PUBLIC INTEREST</span></div>
+        <div class="hero-bottom-line"><span>47 COUNTIES</span><i></i><span>ONE SHARED PUBLIC RECORD</span><i></i><span>BUILT FOR KENYA</span></div>
+      </section>
+
+      <section class="data-notice" id="how-it-works">
+        <div class="notice-symbol">i</div>
+        <div><strong>Responsible data onboarding</strong><p>Official procurement records are shown only after authorized import and staff review. No live government feed is connected yet.</p></div>
+        <span class="notice-state"><i></i> DATA SOURCE SETUP</span>
+      </section>
+
+      <section class="overview-section" aria-labelledby="overview-title">
+        <div class="section-heading">
+          <div><span class="section-kicker">A CLEARER VIEW OF PUBLIC PROCUREMENT</span><h2 id="overview-title">The public record, <span>at a glance.</span></h2></div>
+          <p>Records shown here have been reviewed for publication. Comparisons include their benchmark source and date.</p>
+        </div>
+        <div class="metrics-grid">
+          <article class="metric-card"><span class="metric-label">Published tenders</span><strong id="metric-tenders">—</strong><span class="metric-foot">Publicly available records</span><span class="metric-icon icon-records">▤</span></article>
+          <article class="metric-card"><span class="metric-label">Benchmark checks</span><strong id="metric-signals">—</strong><span class="metric-foot">Compared with sourced market prices</span><span class="metric-icon icon-checks">↗</span></article>
+          <article class="metric-card"><span class="metric-label">AI signals to review</span><strong id="metric-ai-signals">—</strong><span class="metric-foot">High-price outliers among comparable tenders</span><span class="metric-icon icon-ai">✳</span></article>
+          <article class="metric-card"><span class="metric-label">Public entities</span><strong id="metric-entities">—</strong><span class="metric-foot">Represented in published records</span><span class="metric-icon icon-entities">⌂</span></article>
+        </div>
+      </section>
+
+      <section class="data-grid" id="tenders">
+        <article class="content-card tender-card">
+          <div class="card-heading">
+            <div><span class="section-kicker">PUBLIC REGISTER</span><h2>Published tenders</h2><p>Browse records released for public viewing.</p></div>
+            <span class="record-count" id="published-count">— records</span>
+          </div>
+          <label class="search-box"><span aria-hidden="true">⌕</span><input id="tender-search" type="search" placeholder="Search reference, item, entity or county" autocomplete="off"></label>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>TENDER / ITEM</th><th>PUBLIC ENTITY</th><th>UNIT PRICE</th><th>PRICE CHECK</th><th></th></tr></thead>
+              <tbody id="tender-rows"><tr><td colspan="5"><div class="loading-state"><span class="loading-dot"></span>Loading published records…</div></td></tr></tbody>
+            </table>
+          </div>
+          <div class="pagination" id="pagination">
+            <span id="pagination-summary">Page 1 of 1</span>
+            <div><button id="previous-page" type="button" disabled>← Previous</button><button id="next-page" type="button" disabled>Next →</button></div>
+          </div>
+          <div class="register-foot"><span>ⓘ</span> Benchmark checks are arithmetic. AI signals require at least 5 matching records across 3 entities in the past year; they flag high-price outliers for human review, not findings of wrongdoing.</div>
+        </article>
+
+        <aside class="content-card compare-card">
+          <div class="card-heading">
+            <div><span class="section-kicker">COMPARABLE ITEMS</span><h2>Look beyond one tender</h2><p>We compare only published records with matching descriptions and units.</p></div>
+          </div>
+          <div id="comparison-content" class="comparison-content">
+            <div class="compare-empty"><span class="compare-empty-icon">↔</span><strong>Comparisons need context</strong><p>When comparable records are published, you’ll see their entity, unit price, specification, and source here.</p></div>
+          </div>
+          <div class="compare-note"><span>✳</span> Specifications, delivery, location and timing can change a fair price.</div>
+        </aside>
+      </section>
+
+      <section class="citizen-section" id="report">
+        <div class="citizen-art" aria-hidden="true"><span class="art-ring"></span><span class="art-star">✳</span></div>
+        <div class="citizen-copy">
+          <span class="section-kicker">YOUR COUNTY. YOUR VOICE.</span>
+          <h2>See something that needs a second look?</h2>
+          <p>Share what you observed about a public tender or project. Your report goes to authorized reviewers, not to the public register.</p>
+          <div class="citizen-details"><span><i>✓</i> No account required</span><span><i>✓</i> Report text is not public</span></div>
+        </div>
+        <button class="button button-green" id="open-report">Submit a concern <span aria-hidden="true">→</span></button>
+      </section>
+
+      <section class="principles">
+        <article><span class="principle-number">01</span><div><h3>Traceable sources</h3><p>Price comparisons show where a benchmark came from and when it was observed.</p></div></article>
+        <article><span class="principle-number">02</span><div><h3>Human judgement</h3><p>Automated checks can prioritize review. They do not determine misconduct.</p></div></article>
+        <article><span class="principle-number">03</span><div><h3>Safer participation</h3><p>Reports are handled privately. Avoid including details that identify or endanger anyone.</p></div></article>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <a class="footer-brand" href="/"><span class="footer-mark">TG</span><span>TenderGuard Kenya<small>PUBLIC PROCUREMENT MONITOR</small></span></a>
+      <p>Built for transparency. Guided by evidence.</p>
+      <a href="{% url 'staff-login' %}">Staff portal <span aria-hidden="true">↗</span></a>
+      <div class="footer-line"><span>© TenderGuard Kenya · Independent public-interest system</span><span>Data status: authorized sources not yet connected</span></div>
+    </footer>
+
+    <dialog id="report-dialog" class="report-dialog">
+      <form id="report-form">
+        <div class="dialog-heading"><div><span class="section-kicker">COMMUNITY OVERSIGHT</span><h2>Share a concern</h2></div><button class="dialog-close" type="button" id="dialog-close" aria-label="Close dialog">×</button></div>
+        <p class="dialog-intro">Tell authorized reviewers what you observed. Your report and description will not appear on the public site.</p>
+        <label class="form-label" for="report-category">What is your concern about?</label>
+        <select id="report-category" name="category" required>
+          <option value="price">A price that seems unusual</option>
+          <option value="work">Work not completed</option>
+          <option value="quality">Quality of goods or work</option>
+          <option value="other">Something else</option>
+        </select>
+        <label class="form-label" for="report-reference">Tender reference <span>optional</span></label>
+        <select id="report-reference" name="tender_reference"><option value="">Not sure / not listed</option></select>
+        <label class="form-label" for="report-description">What did you notice?</label>
+        <textarea id="report-description" name="description" rows="4" maxlength="2000" required placeholder="Describe what you observed. Please do not include names, phone numbers, exact home addresses, or other identifying details."></textarea>
+        <div class="character-count"><span id="char-count">0</span>/2000</div>
+        <p class="privacy-note"><span>ⓘ</span> This service does not collect your name or contact details in the report form. Network and hosting providers may process connection data. It is not a protected whistleblower channel.</p>
+        <p id="form-error" class="form-error" role="alert"></p>
+        <div class="dialog-actions"><button type="button" class="button button-outline" id="dialog-cancel">Cancel</button><button type="submit" class="button button-green" id="report-submit">Send privately <span aria-hidden="true">→</span></button></div>
+      </form>
+    </dialog>
+    <dialog id="success-dialog" class="success-dialog">
+      <div class="success-mark">✓</div><span class="section-kicker">REPORT RECEIVED</span><h2>Thank you for speaking up.</h2><p>Your report has been sent to authorized reviewers. Keep this reference for your records; this service does not currently offer report tracking.</p><code id="report-receipt"></code><button class="button button-green" id="success-close">Close</button>
+    </dialog>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

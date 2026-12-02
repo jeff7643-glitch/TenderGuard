@@ -1,0 +1,38 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Import tender records · TenderGuard</title>
+    <link rel="stylesheet" href="{% static 'styles.css' %}">
+  </head>
+  <body>
+    <main class="import-page">
+      <header class="import-top">
+        <a class="brand" href="/">
+          <span class="brand-emblem" aria-hidden="true">TG</span>
+          <span class="brand-wordmark">TENDER<span>GUARD</span><small>KENYA · STAFF PORTAL</small></span>
+        </a>
+        <a href="{% url 'staff-home' %}">← Back to staff workspace</a>
+      </header>
+      <section class="import-card">
+        <span class="section-kicker">CONTROLLED DATA INTAKE</span>
+        <h1>Import procurement records</h1>
+        <p>Upload an approved CSV source file. Each imported record remains private until a staff reviewer publishes it. Imports are atomic: any invalid row rejects the complete file.</p>
+        {% if messages %}
+          <ul class="message-list">{% for message in messages %}<li class="{{ message.tags }}">{{ message }}</li>{% endfor %}</ul>
+        {% endif %}
+        <h2>Required CSV columns</h2>
+        <code>reference,entity,county,item,specification,category,supplier,unit,currency,unit_price,quantity,procurement_status,published_on,benchmark_price,benchmark_source,benchmark_observed_on,benchmark_region</code>
+        <p>Dates must use YYYY-MM-DD and currency must be KES. A benchmark price requires its source and observation date. Leave all three benchmark fields blank when there is no documented comparison price. The CSV must be UTF-8 and no larger than 5 MB.</p>
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <label class="form-label" for="csv-file">Approved CSV file</label>
+          <input id="csv-file" name="file" type="file" accept=".csv,text/csv" required>
+          <button type="submit" class="button button-green">Validate and import <span aria-hidden="true">→</span></button>
+        </form>
+      </section>
+    </main>
+  </body>
+</html>

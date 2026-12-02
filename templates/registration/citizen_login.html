@@ -1,0 +1,39 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Citizen sign in · TenderGuard Kenya</title>
+    <link rel="stylesheet" href="{% static 'styles.css' %}">
+  </head>
+  <body class="staff-page">
+    <main class="staff-card">
+      <a class="brand" href="/">
+        <span class="brand-emblem" aria-hidden="true">TG</span>
+        <span class="brand-wordmark">TENDER<span>GUARD</span><small>KENYA · CITIZEN ACCESS</small></span>
+      </a>
+      <span class="section-kicker">CITIZEN ACCOUNT</span>
+      <h1>Welcome back.</h1>
+      <p>Sign in using the email address or verified phone number linked to your account.</p>
+      {% if form.non_field_errors %}
+        <p class="form-error" role="alert">We could not sign you in with those details. Check your email/phone and password, or contact support.</p>
+      {% endif %}
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <label for="{{ form.username.id_for_label }}">Email or phone number</label>
+        {{ form.username }}
+        {% for error in form.username.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+        <label for="{{ form.password.id_for_label }}">Password</label>
+        {{ form.password }}
+        {% for error in form.password.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+        <button class="button button-green" type="submit">Sign in <span aria-hidden="true">→</span></button>
+      </form>
+      <div class="auth-support-note">Password recovery will be available when verified email/SMS delivery is configured.</div>
+      <p class="register-prompt">New to TenderGuard? <a href="{% url 'citizen-register' %}">Create an account</a></p>
+      <a class="back-home" href="/">← Return to public site</a>
+      <a class="back-home" href="{% url 'staff-login' %}">Staff portal</a>
+    </main>
+  </body>
+</html>

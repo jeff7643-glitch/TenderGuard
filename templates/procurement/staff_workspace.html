@@ -1,0 +1,198 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7f4">
+    <title>TenderGuard · Staff workspace</title>
+    <link rel="stylesheet" href="{% static 'styles.css' %}">
+  </head>
+  <body class="staff-workspace">
+    <header class="workspace-header">
+      <a class="brand" href="{% url 'staff-home' %}">
+        <span class="brand-emblem" aria-hidden="true">TG</span>
+        <span class="brand-wordmark">TENDER<span>GUARD</span><small>KENYA · STAFF WORKSPACE</small></span>
+      </a>
+      <div class="workspace-user">
+        <span>{{ staff_identifier }}</span>
+        <a href="{% url 'home' %}">Public site</a>
+        <form method="post" action="{% url 'citizen-logout' %}">
+          {% csrf_token %}
+          <button type="submit">Sign out</button>
+        </form>
+      </div>
+    </header>
+
+    <main class="workspace-main">
+      <section class="workspace-intro">
+        <div>
+          <span class="section-kicker">OPERATIONS · STAFF WORKSPACE</span>
+          <h1>Welcome to your workspace.</h1>
+          <p>Manage procurement records and follow review work using the permissions assigned to your staff account.</p>
+        </div>
+        <aside class="workspace-access-note">
+          <span class="section-kicker">ACCESS CONTROL</span>
+          <strong>Role-based workspace</strong>
+          <p>Actions and records are shown only when your assigned permissions allow them.</p>
+        </aside>
+      </section>
+
+      {% if not has_workspace_access %}
+        <section class="workspace-empty" role="status">
+          <strong>No workspace permissions assigned</strong>
+          <p>Your staff account is active, but no TenderGuard role has been assigned. Contact an administrator.</p>
+        </section>
+      {% else %}
+        <section class="workspace-quick-actions" aria-label="Available staff actions">
+          {% if can_import_tenders %}
+            <a class="workspace-action" href="{% url 'tender-import' %}">
+              <span class="workspace-action-icon">↑</span>
+              <span><strong>Import approved data</strong><small>Validate and securely import a CSV</small></span>
+              <span class="workspace-action-arrow" aria-hidden="true">→</span>
+            </a>
+          {% endif %}
+          {% if can_publish_tenders %}
+            <a class="workspace-action" href="{% url 'admin:procurement_tender_changelist' %}?is_published__exact=0">
+              <span class="workspace-action-icon">✓</span>
+              <span><strong>Review tender records</strong><small>Check and publish pending records</small></span>
+              <span class="workspace-action-arrow" aria-hidden="true">→</span>
+            </a>
+          {% elif can_view_tenders %}
+            <a class="workspace-action" href="{% url 'admin:procurement_tender_changelist' %}">
+              <span class="workspace-action-icon">▤</span>
+              <span><strong>Browse tender records</strong><small>View records available to your role</small></span>
+              <span class="workspace-action-arrow" aria-hidden="true">→</span>
+            </a>
+          {% endif %}
+          {% if can_review_reports %}
+            <a class="workspace-action" href="{% url 'admin:procurement_citizenreport_changelist' %}">
+              <span class="workspace-action-icon">◎</span>
+              <span><strong>Review citizen reports</strong><small>Manage private community reports</small></span>
+              <span class="workspace-action-arrow" aria-hidden="true">→</span>
+            </a>
+          {% endif %}
+          {% if can_view_audit %}
+            <a class="workspace-action" href="{% url 'admin:procurement_auditevent_changelist' %}">
+              <span class="workspace-action-icon">≡</span>
+              <span><strong>View audit trail</strong><small>Review recorded staff actions</small></span>
+              <span class="workspace-action-arrow" aria-hidden="true">→</span>
+            </a>
+          {% endif %}
+        </section>
+
+        {% if can_view_tenders %}
+          <section class="workspace-metrics" aria-label="Tender operations summary">
+            <article><span>Total tender records</span><strong>{{ tender_counts.total }}</strong></article>
+            <article><span>Published to public</span><strong>{{ tender_counts.published }}</strong></article>
+            <article><span>Awaiting publication</span><strong>{{ tender_counts.unpublished }}</strong></article>
+            <article class="workspace-ai-metric"><span>AI signals to review</span><strong>{{ ai_signal_count }}</strong></article>
+          </section>
+        {% endif %}
+
+        <div class="workspace-grid">
+          {% if can_publish_tenders %}
+            <section class="workspace-card">
+              <header>
+                <div><span class="section-kicker">PUBLICATION QUEUE</span><h2>Pending tender records</h2></div>
+                <a href="{% url 'admin:procurement_tender_changelist' %}?is_published__exact=0">Open queue →</a>
+              </header>
+              {% if pending_tenders %}
+                <div class="workspace-list">
+                  {% for tender in pending_tenders %}
+                    <a href="{% url 'admin:procurement_tender_change' tender.pk %}">
+                      <span><strong>{{ tender.reference }}</strong><small>{{ tender.item }} · {{ tender.entity }}</small></span>
+                      <span class="workspace-list-state">Needs review</span>
+                    </a>
+                  {% endfor %}
+                </div>
+              {% else %}
+                <p class="workspace-no-data">No tender records are waiting for publication.</p>
+              {% endif %}
+            </section>
+          {% endif %}
+
+          {% if can_view_tenders %}
+            <section class="workspace-card">
+              <header>
+                <div><span class="section-kicker">LOCAL ANOMALY SCREENING</span><h2>AI signals for human review</h2></div>
+                <span class="workspace-count">{{ ai_signal_count }} signals</span>
+              </header>
+              {% if ai_signals %}
+                <div class="workspace-list">
+                  {% for item in ai_signals %}
+                    <div class="workspace-list-row">
+                      <span><strong>{{ item.tender.item }} · {{ item.tender.entity }}</strong><small>{{ item.tender.reference }} · KES {{ item.tender.unit_price|floatformat:2 }} per {{ item.tender.unit }}</small></span>
+                      <span class="workspace-ai-detail">+{{ item.signal.variance_pct|floatformat:1 }}% vs median<br><small>{{ item.signal.comparable_records }} records · {{ item.signal.comparable_entities }} entities</small></span>
+                    </div>
+                  {% endfor %}
+                </div>
+              {% else %}
+                <p class="workspace-no-data">No AI outlier signals are available. The model needs at least five recent exact matches across three entities.</p>
+              {% endif %}
+              <p class="workspace-disclaimer">Signals prioritize review; they are not findings of wrongdoing.</p>
+            </section>
+          {% endif %}
+
+          {% if can_view_imports %}
+            <section class="workspace-card">
+              <header>
+                <div><span class="section-kicker">DATA INTAKE</span><h2>Recent imports</h2></div>
+                <a href="{% url 'admin:procurement_importbatch_changelist' %}">All imports →</a>
+              </header>
+              {% if recent_imports %}
+                <div class="workspace-list">
+                  {% for batch in recent_imports %}
+                    <div class="workspace-list-row">
+                      <span><strong>{{ batch.source_name }}</strong><small>{{ batch.imported_by.get_username }} · {{ batch.created_at|date:"Y-m-d H:i" }}</small></span>
+                      <span class="workspace-list-state">{{ batch.row_count }} rows</span>
+                    </div>
+                  {% endfor %}
+                </div>
+              {% else %}
+                <p class="workspace-no-data">No CSV imports have been recorded.</p>
+              {% endif %}
+            </section>
+          {% endif %}
+
+          {% if can_review_reports %}
+            <section class="workspace-card">
+              <header>
+                <div><span class="section-kicker">PRIVATE CITIZEN REPORTS</span><h2>Report workflow</h2></div>
+                <a href="{% url 'admin:procurement_citizenreport_changelist' %}">Review reports →</a>
+              </header>
+              <p class="workspace-report-total">{{ reports_awaiting_review }} <span>received or in review</span></p>
+              <div class="workspace-status-list">
+                {% for status in report_statuses %}
+                  <div><span>{{ status.label }}</span><strong>{{ status.count }}</strong></div>
+                {% endfor %}
+              </div>
+              <p class="workspace-disclaimer">Report descriptions remain visible only to authorized reviewers.</p>
+            </section>
+          {% endif %}
+
+          {% if can_view_audit %}
+            <section class="workspace-card">
+              <header>
+                <div><span class="section-kicker">ACCOUNTABILITY</span><h2>Recent audit activity</h2></div>
+                <a href="{% url 'admin:procurement_auditevent_changelist' %}">Full audit trail →</a>
+              </header>
+              {% if recent_audit_events %}
+                <div class="workspace-list">
+                  {% for event in recent_audit_events %}
+                    <div class="workspace-list-row">
+                      <span><strong>{{ event.action }}</strong><small>{{ event.actor.get_username|default:"System" }} · {{ event.created_at|date:"Y-m-d H:i" }}</small></span>
+                      <span class="workspace-list-state">{{ event.object_type }} #{{ event.object_id }}</span>
+                    </div>
+                  {% endfor %}
+                </div>
+              {% else %}
+                <p class="workspace-no-data">No audit activity has been recorded.</p>
+              {% endif %}
+            </section>
+          {% endif %}
+        </div>
+      {% endif %}
+    </main>
+  </body>
+</html>

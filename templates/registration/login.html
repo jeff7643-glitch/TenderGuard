@@ -1,0 +1,33 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Staff sign in · TenderGuard Kenya</title>
+    <link rel="stylesheet" href="{% static 'styles.css' %}">
+  </head>
+  <body class="staff-page">
+    <main class="staff-card">
+      <a class="brand" href="/">
+        <span class="brand-emblem" aria-hidden="true">TG</span>
+        <span class="brand-wordmark">TENDER<span>GUARD</span><small>KENYA · STAFF PORTAL</small></span>
+      </a>
+      <span class="section-kicker">AUTHORIZED STAFF</span>
+      <h1>Sign in securely.</h1>
+      <p>Access to imported tender records and citizen reports is restricted to authorized staff accounts.</p>
+      {% if form.errors %}<p class="form-error">The username or password was not recognized. Please try again.</p>{% endif %}
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <label for="id_username">Email or phone number</label>
+        <input id="id_username" name="username" type="text" autocomplete="username" placeholder="you@example.com or +254712345678" required autofocus>
+        <label for="id_password">Password</label>
+        <input id="id_password" name="password" type="password" autocomplete="current-password" required>
+        <button class="button button-green" type="submit">Sign in <span aria-hidden="true">→</span></button>
+      </form>
+      <a class="back-home" href="{% url 'citizen-login' %}">Citizen sign in</a>
+      <a class="back-home" href="/">← Return to public site</a>
+    </main>
+  </body>
+</html>

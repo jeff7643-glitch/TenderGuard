@@ -1,0 +1,28 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Create a citizen account · TenderGuard Kenya</title>
+    <link rel="stylesheet" href="{% static 'styles.css' %}">
+  </head>
+  <body class="staff-page">
+    <main class="staff-card registration-paused">
+      <a class="brand" href="/">
+        <span class="brand-emblem" aria-hidden="true">TG</span>
+        <span class="brand-wordmark">TENDER<span>GUARD</span><small>KENYA · CITIZEN ACCESS</small></span>
+      </a>
+      <span class="section-kicker">CITIZEN ACCOUNT</span>
+      <h1>Registration is paused.</h1>
+      <p>We will open account creation after a secure email or SMS verification and password-recovery service is configured. We will not collect your contact details before that is ready.</p>
+      <div class="account-readiness">
+        <span class="readiness-icon">i</span>
+        <div><strong>Why wait?</strong><p>A verified contact protects your account from impersonation and gives you a safe way to recover it.</p></div>
+      </div>
+      <a class="button button-green account-primary" href="{% url 'citizen-login' %}">Go to sign in <span aria-hidden="true">→</span></a>
+      <a class="button button-outline account-primary" href="{% url 'home' %}#report">Submit a concern without an account</a>
+      <a class="back-home" href="/">← Return to public site</a>
+    </main>
+  </body>
+</html>

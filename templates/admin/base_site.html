@@ -1,0 +1,11 @@
+{% extends "admin/base.html" %}
+{% block title %}TenderGuard staff · {{ title }}{% endblock %}
+{% block branding %}
+  <h1 id="site-name"><a href="{% url 'admin:index' %}">TenderGuard · Staff workspace</a></h1>
+{% endblock %}
+{% block nav-global %}
+  {% if perms.procurement.import_tender %}
+    <a href="{% url 'tender-import' %}" style="color:#fff;margin-right:18px">Import approved CSV</a>
+  {% endif %}
+  {{ block.super }}
+{% endblock %}
